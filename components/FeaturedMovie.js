@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { findYouTubeTrailer, trailerEmbedUrl } from "@/lib/trailers";
+import { VolumeIcon } from "./icons";
 
 const BACKDROP_BASE = "https://image.tmdb.org/t/p/original";
 
@@ -10,6 +11,33 @@ export default function FeaturedMovie({ movie, onOpen }) {
   const [details, setDetails] = useState(null);
   const [videoReady, setVideoReady] = useState(false);
   const [canAnimate, setCanAnimate] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
+  const [soundWasChosen, setSoundWasChosen] = useState(false);
+  const videoRef = useRef(null);
+
+  const sendPlayerCommand = useCallback((func, args = []) => {
+    videoRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: "command", func, args }),
+      "https://www.youtube-nocookie.com",
+    );
+  }, []);
+
+  const enableSound = useCallback(() => {
+    setSoundOn(true);
+    sendPlayerCommand("unMute");
+    sendPlayerCommand("setVolume", [70]);
+    sendPlayerCommand("playVideo");
+  }, [sendPlayerCommand]);
+
+  const toggleSound = useCallback(() => {
+    setSoundWasChosen(true);
+    if (soundOn) {
+      setSoundOn(false);
+      sendPlayerCommand("mute");
+    } else {
+      enableSound();
+    }
+  }, [enableSound, sendPlayerCommand, soundOn]);
 
   useEffect(() => {
     const motionQuery = window.matchMedia("(prefers-reduced-motion: no-preference)");
@@ -44,6 +72,21 @@ export default function FeaturedMovie({ movie, onOpen }) {
     return () => controller.abort();
   }, [movie?.id]);
 
+  useEffect(() => {
+    if (!videoReady || soundOn || soundWasChosen) return;
+
+    const activateSound = (event) => {
+      if (event.target.closest?.("[data-featured-sound]")) return;
+      enableSound();
+    };
+    document.addEventListener("pointerdown", activateSound, { once: true, capture: true });
+    document.addEventListener("keydown", activateSound, { once: true, capture: true });
+    return () => {
+      document.removeEventListener("pointerdown", activateSound, { capture: true });
+      document.removeEventListener("keydown", activateSound, { capture: true });
+    };
+  }, [enableSound, soundOn, soundWasChosen, videoReady]);
+
   const trailer = useMemo(
     () => findYouTubeTrailer(details?.videos?.results),
     [details?.videos?.results],
@@ -66,6 +109,7 @@ export default function FeaturedMovie({ movie, onOpen }) {
         )}
         {canAnimate && trailer && (
           <iframe
+            ref={videoRef}
             className={videoReady ? "ready" : ""}
             src={trailerEmbedUrl(trailer.key, { background: true })}
             title={`${data.title} trailer background`}
@@ -86,6 +130,19 @@ export default function FeaturedMovie({ movie, onOpen }) {
           {data.overview && <p className="featured-overview">{data.overview}</p>}
           <button type="button" onClick={() => onOpen(movie)}>More info</button>
         </div>
+        {canAnimate && trailer && (
+          <button
+            type="button"
+            data-featured-sound
+            className="absolute bottom-[72px] right-7 z-[3] flex h-10 items-center gap-2 rounded-lg border border-white/30 bg-black/60 px-3 text-xs text-white transition-colors hover:bg-black/80 max-[760px]:hidden [&_svg]:h-[18px] [&_svg]:w-[18px] [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-[1.8]"
+            onClick={toggleSound}
+            aria-label={soundOn ? "Mute featured trailer" : "Turn on featured trailer sound"}
+            aria-pressed={soundOn}
+          >
+            <VolumeIcon muted={!soundOn} />
+            {soundOn ? "Sound on" : "Sound off"}
+          </button>
+        )}
       </div>
     </section>
   );
