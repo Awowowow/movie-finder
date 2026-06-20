@@ -56,9 +56,9 @@ export default function MovieCard({
   const previewTrailer = findYouTubeTrailer(previewDetails?.videos?.results);
 
   return (
-    <article className={`movie-card${showReason ? " with-reason" : ""}`} onMouseEnter={startPreview} onMouseLeave={stopPreview}>
-      <button className="poster-button" type="button" onClick={() => onOpen(movie)}>
-        <div className="poster">
+    <article className={`movie-card relative min-w-0${showReason ? " with-reason" : ""}`} onMouseEnter={startPreview} onMouseLeave={stopPreview}>
+      <button className="poster-button w-full cursor-pointer border-0 bg-transparent p-0 text-left" type="button" onClick={() => onOpen(movie)}>
+        <div className="poster relative aspect-[2/3] overflow-hidden rounded-lg bg-[#171717]">
           {movie.poster_path ? (
             <Image
               src={`${POSTER_BASE}${movie.poster_path}`}

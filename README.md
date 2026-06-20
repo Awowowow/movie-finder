@@ -1,6 +1,13 @@
 # Framefinder
 
-A responsive movie discovery app built with Next.js, the TMDB API, and Google Gemini. Browse curated movie lists, search by title as you type, ask AI for personalized picks, preview trailers, and keep favorites between visits.
+A responsive movie discovery app built with Next.js, Tailwind CSS, the TMDB API, and Google Gemini. Browse curated movie lists, search by title as you type, ask AI for personalized picks, preview trailers, and keep favorites between visits.
+
+## Tech stack
+
+- Next.js App Router and React
+- Tailwind CSS 4 with a small custom layer for cinematic media and preview animations
+- TMDB for movie data, artwork, metadata, and trailer records
+- Google Gemini for natural-language recommendations
 
 ## Features
 

@@ -41,7 +41,7 @@ export default function AiRecommendations({ favoriteIds, onFavorite, onOpen }) {
   }
 
   return (
-    <div className="ai-view">
+    <div className="ai-view min-h-[560px]">
       <form className="ai-form" onSubmit={recommend}>
         <label htmlFor="ai-prompt">Describe what you want to watch</label>
         <div className="ai-input-row">
@@ -63,7 +63,7 @@ export default function AiRecommendations({ favoriteIds, onFavorite, onOpen }) {
           <p>{error}</p>
         </div>
       ) : loading ? (
-        <div className="movie-grid" aria-busy="true">
+        <div className="movie-grid grid grid-cols-6 gap-x-[18px] gap-y-7 max-[1100px]:grid-cols-4 max-[760px]:grid-cols-3 max-[760px]:gap-x-3.5 max-[760px]:gap-y-6 max-[520px]:grid-cols-2" aria-busy="true">
           {Array.from({ length: PAGE_SIZE }, (_, index) => <div className="movie-skeleton" key={index} />)}
         </div>
       ) : searched && movies.length === 0 ? (
@@ -73,13 +73,13 @@ export default function AiRecommendations({ favoriteIds, onFavorite, onOpen }) {
         </div>
       ) : searched ? (
         <>
-          <div className="content-heading ai-results-heading">
+          <div className="content-heading ai-results-heading mb-[26px] flex min-h-12 items-end justify-between gap-6 max-[760px]:flex-col max-[760px]:items-start">
             <div>
               <h1>AI picks</h1>
               <p>{movies.length} {movies.length === 1 ? "movie" : "movies"}</p>
             </div>
           </div>
-          <div className="movie-grid">
+          <div className="movie-grid grid grid-cols-6 gap-x-[18px] gap-y-7 max-[1100px]:grid-cols-4 max-[760px]:grid-cols-3 max-[760px]:gap-x-3.5 max-[760px]:gap-y-6 max-[520px]:grid-cols-2">
             {movies.map((movie, index) => (
               <MovieCard
                 key={movie.id}

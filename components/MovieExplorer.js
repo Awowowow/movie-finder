@@ -141,7 +141,7 @@ export default function MovieExplorer() {
   const noResults = !loading && !error && visibleMovies.length === 0;
 
   return (
-    <div className="site-shell">
+    <div className="site-shell flex min-h-screen flex-col">
       <header className="site-header">
         <div className="header-inner">
           <button className="brand" type="button" onClick={() => changeView("browse")}>
@@ -180,7 +180,7 @@ export default function MovieExplorer() {
         <FeaturedMovie movie={featuredMovie} onOpen={setSelectedMovie} />
       )}
 
-      <main>
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-7 pb-14 pt-[38px] max-[760px]:px-[18px] max-[760px]:pb-[46px] max-[760px]:pt-[30px]">
         {view === "ai" ? (
           <AiRecommendations
             favoriteIds={favoriteIds}
@@ -189,7 +189,7 @@ export default function MovieExplorer() {
           />
         ) : (
           <>
-        <div className="content-heading">
+        <div className="content-heading mb-[26px] flex min-h-12 items-end justify-between gap-6 max-[760px]:flex-col max-[760px]:items-start">
           <div>
             <h1>{sectionTitle}</h1>
             {!loading && !error && <p>{resultCount.toLocaleString()} {resultCount === 1 ? "movie" : "movies"}</p>}
@@ -232,7 +232,7 @@ export default function MovieExplorer() {
             )}
           </div>
         ) : (
-          <div className="movie-grid" aria-busy={loading}>
+          <div className="movie-grid grid grid-cols-6 gap-x-[18px] gap-y-7 max-[1100px]:grid-cols-4 max-[760px]:grid-cols-3 max-[760px]:gap-x-3.5 max-[760px]:gap-y-6 max-[520px]:grid-cols-2" aria-busy={loading}>
             {loading
               ? Array.from({ length: PAGE_SIZE }, (_, index) => <div className="movie-skeleton" key={index} />)
               : visibleMovies.map((movie, index) => (
